@@ -38,9 +38,11 @@ variable "vpc_peerings" {
     export_custom_routes = optional(bool, false)
     import_custom_routes = optional(bool, false)
   }))
-  # Peering desactivado hasta que el otro proyecto cree el suyo hacia esta VPC. Para activarlo:
-  #   bd-to-pruebas-r4 = { peer_network = "projects/pruebas-r4/global/networks/pruebas-vpc" }
-  default = {}
+  default = {
+    bd-to-pruebas-r4 = {
+      peer_network = "projects/pruebas-r4/global/networks/pruebas-vpc"
+    }
+  }
 }
 
 variable "postgres_source_ranges" {
