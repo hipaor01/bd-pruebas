@@ -29,10 +29,15 @@ CONF_DIR=/etc/postgresql/$PGVER/main
 PGDATA_NEW=$MOUNT/postgresql/$PGVER/main
 
 # 3. Mover el datadir al disco de datos (solo la primera vez).
-if mountpoint -q "$MOUNT" && [ ! -d "$PGDATA_NEW" ]; then
+# Se considera migrado solo si existe PG_VERSION (un directorio vacío o a medias no cuenta).
+# Se copia a un directorio temporal y se renombra al final, para que un fallo a mitad
+# no deje un destino incompleto que parezca válido.
+if mountpoint -q "$MOUNT" && [ ! -f "$PGDATA_NEW/PG_VERSION" ]; then
   systemctl stop postgresql
-  mkdir -p "$PGDATA_NEW"
-  rsync -a /var/lib/postgresql/$PGVER/main/ "$PGDATA_NEW"/
+  rm -rf "$PGDATA_NEW" "$PGDATA_NEW.tmp"
+  mkdir -p "$(dirname "$PGDATA_NEW")"
+  cp -a /var/lib/postgresql/$PGVER/main/. "$PGDATA_NEW.tmp"
+  mv "$PGDATA_NEW.tmp" "$PGDATA_NEW"
   chown -R postgres:postgres "$MOUNT/postgresql"
   chmod 700 "$PGDATA_NEW"
 fi
