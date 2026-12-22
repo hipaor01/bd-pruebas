@@ -43,9 +43,13 @@ resource "google_compute_instance" "this" {
   tags         = var.tags
   labels       = var.labels
 
-  metadata = merge(var.metadata, { enable-oslogin = "TRUE" })
-
-  metadata_startup_script = var.startup_script
+  # El script va en el metadato "startup-script" y no en metadata_startup_script: este último
+  # fuerza el reemplazo de la VM en cada cambio, el metadato se actualiza en caliente.
+  metadata = merge(
+    var.metadata,
+    { enable-oslogin = "TRUE" },
+    var.startup_script == null ? {} : { startup-script = var.startup_script },
+  )
 
   boot_disk {
     initialize_params {
